@@ -1,4 +1,4 @@
-# Antigravity China Launcher
+# Antigravity China Launcher agy中国大陆网络连接解决方案
 
 无需开启系统全局代理或 TUN 模式，仅在启动 Google Antigravity 时为其进程树临时注入本地 HTTP 代理。
 
