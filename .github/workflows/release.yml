@@ -48,7 +48,6 @@ jobs:
       - name: Validate macOS shell scripts
         run: |
           bash -n macos/src/launcher.sh
-          bash -n macos/src/configure.sh
           bash -n macos/build-dmg.sh
 
       - name: Build macOS DMG

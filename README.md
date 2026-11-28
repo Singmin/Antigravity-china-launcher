@@ -16,9 +16,9 @@
 
 ### 项目特色
 
-- **Windows & macOS 双平台开箱即用**：Windows 解压后双击 `双击安装.bat` 即可安装；macOS 提供独立 `.dmg` 安装包，拖进「应用程序」即可使用。
-- **小白友好、免敲命令行**：自动读取系统当前代理并探测 Clash / Clash Verge / v2rayN / Surge 等常见本地端口，自动查找 Antigravity 路径，无需手改复杂配置文件。
-- **启动前自检与弹窗提示**：每次启动前自动检测代理端口是否连通；代理忘开、端口更换或程序未安装时会弹出清晰提示（macOS 还会提醒先 `⌘Q` 退出已运行的实例），告别“双击没反应”。
+- **Windows & macOS 双平台开箱即用**：Windows 解压后双击 `双击安装.bat` 即可安装；macOS 提供带专属图标、拖拽指引与 3 步说明的 `.dmg` 安装包，只需拖入「应用程序」并授权这**唯一一个应用**。
+- **小白友好、免敲命令行**：自动读取系统当前代理并探测 Clash / Clash Verge / v2rayN / Surge 等常见本地端口，自动查找 Antigravity 路径，无需手改复杂配置文件；macOS 随时按住 `⌥ Option` 双击即可修改代理。
+- **启动前自检与弹窗提示**：每次启动前自动检测代理端口是否连通；代理忘开、端口更换或程序未安装时会弹出清晰提示（macOS 检测到 Antigravity 已运行时还支持一键 **`退出并重启`** 或 **`修改代理`**），告别“双击没反应”。
 - **零依赖、可审计、不污染系统**：纯脚本实现，无需安装 Python / Node / Go 等环境，不修改注册表或系统全局网络设置，卸载只需删除快捷方式/应用即可。
 
 ---
@@ -40,17 +40,19 @@
 ### macOS
 
 1. **下载**：前往本仓库的 **GitHub Releases** 页面，下载 `Antigravity-china-launcher-macos.dmg`。
-2. **安装**：双击打开 DMG，将 **`Antigravity (Proxy)`** 拖入 **`Applications`**（应用程序）文件夹。
-3. **首次启动（绕过 Gatekeeper 提示）**：
-   - 在「应用程序」中**右键点击** `Antigravity (Proxy)` → 选择 **`打开`** → 在弹窗中再次点击 **`打开`**。
-   - 如果你的 macOS 版本阻止直接显示「打开」按钮（如 macOS Sequoia），打开「终端（Terminal）」执行一次以下命令后再双击启动：
+2. **安装**：双击打开 DMG，按照窗口内的拖拽指引与 3 步说明，将带专属图标的 **`Antigravity (Proxy)`** 拖入右侧 **`Applications`**（应用程序）文件夹。
+3. **首次启动（全程仅需授权这一个应用）**：
+   - DMG 中不含任何 `.command` 脚本，你只需为 `Antigravity (Proxy)` 这一个应用授权一次即可：
+   - **macOS Sequoia / Sonoma（推荐）**：双击打开 `Antigravity (Proxy)` 遇到系统拦截提示后点击「好 / 完成」，再前往 **`系统设置 → 隐私与安全性`**，在底部点击 **`仍要打开`**。
+   - **右键方式**：在「应用程序」中**右键点击** `Antigravity (Proxy)` → 选择 **`打开`** → 在弹窗中再次点击 **`打开`**。
+   - **终端一键放行**：也可以打开「终端（Terminal）」执行一次以下命令后再双击启动：
      ```bash
      xattr -cr "/Applications/Antigravity (Proxy).app"
      ```
-4. **确认代理**：首次启动时会自动检测本地 HTTP 代理并弹窗提示，确认或修改端口号后点击 **`保存`** 即可自动启动 Antigravity。
+4. **确认代理**：首次启动时会自动检测本地 HTTP 代理并弹窗预填，确认或修改端口号后点击 **`保存`** 即可自动启动 Antigravity。日后想随时改端口，只需**按住 `⌥ Option` 键双击** `Antigravity (Proxy)` 即可直接打开设置弹窗。
 
 > [!IMPORTANT]
-> 每次通过 `Antigravity (Proxy)` 启动前，如果官方 Antigravity 已经在后台运行，请先按 **`⌘Q`（Command + Q）** 完全退出，否则代理环境变量可能不会对已有窗口生效。
+> 如果官方 Antigravity 已经在后台运行，双击 `Antigravity (Proxy)` 时会自动检测并弹窗提示——直接点击 **`退出并重启`** 即可一键干净退出并以代理重新启动（也可手动按 **`⌘Q`** 完全退出后再打开，或点击 **`修改代理`** 调整端口）。
 
 ---
 
@@ -71,21 +73,26 @@
 
 - **Windows**：打开之前解压的文件夹，重新双击 **`双击安装.bat`**，在向导中输入新的端口号（如 `7890`）或完整地址，会自动更新同目录下的 `config.json`。
 - **macOS**：
-  - 方法 A：打开下载的 DMG（或将里面的 **`配置代理.command`** 复制到电脑任意位置），双击运行 **`配置代理.command`** 即可弹窗重新设置代理端口。
-  - 方法 B：当代理未连通弹窗提示时，直接点击弹窗中的 **`修改代理`** 按钮。
-  - 方法 C：直接编辑配置文件 `~/.config/antigravity-china-launcher/config.json` 中的 `proxyUrl`。
+  - 方法 A（推荐，随时主动修改）：**按住 `⌥ Option` 键**双击打开 **`Antigravity (Proxy)`**，直接弹出代理配置窗口。
+  - 方法 B（弹窗内一键修改）：当代理未连通或检测到 Antigravity 已在运行时，直接点击弹窗中的 **`修改代理`** 按钮。
+  - 方法 C（进阶 / 命令行）：直接编辑 `~/.config/antigravity-china-launcher/config.json` 中的 `proxyUrl`，或在终端执行：
+    ```bash
+    "/Applications/Antigravity (Proxy).app/Contents/MacOS/AntigravityProxy" --configure
+    ```
 
 </details>
 
 <details>
 <summary><b>3. macOS 提示“无法打开 / 来自身份不明的开发者”或代理没生效？</b></summary>
 
-- **Gatekeeper 拦截**：本项目未购买 Apple 开发者签名，首次打开请使用 **右键 → 打开**；若仍被拦截，请在终端运行：
-  ```bash
-  xattr -cr "/Applications/Antigravity (Proxy).app"
-  ```
-  如果双击 `配置代理.command` 也被拦截，同样可以右键 → 打开，或对其执行 `xattr -cr`。
-- **代理未生效**：macOS 应用为单实例运行。如果官方 Antigravity 已经打开（哪怕只是关闭了窗口但程序坞图标下面仍有小圆点），请先按 **`⌘Q`** 完全退出 Antigravity，再双击 **`Antigravity (Proxy)`** 启动。
+- **Gatekeeper 拦截**：本项目未购买 Apple 开发者签名，但全程**只需为 `Antigravity (Proxy)` 这一个应用授权一次**（不再包含任何 `.command` 脚本）：
+  - **macOS Sequoia / Sonoma**：先双击打开一次并关闭拦截提示，再前往 **`系统设置 → 隐私与安全性`**，点击底部的 **`仍要打开`**；
+  - 或在「应用程序」中**右键 → 打开**；
+  - 或在终端执行一次：
+    ```bash
+    xattr -cr "/Applications/Antigravity (Proxy).app"
+    ```
+- **代理未生效**：macOS 应用为单实例运行。如果官方 Antigravity 已经在后台打开（哪怕只是关闭了窗口但程序坞图标下面仍有小圆点），双击 **`Antigravity (Proxy)`** 会在弹窗中提供 **`退出并重启`** 按钮，点击即可一键干净退出并以代理重新启动（也可以手动按 **`⌘Q`** 完全退出后再打开 `Antigravity (Proxy)`）。
 
 </details>
 
@@ -124,7 +131,7 @@
 - **不污染系统环境**：不会修改 Windows 注册表、不会写入系统/用户永久环境变量，也不修改 macOS 系统网络配置（检测阶段仅为只读查询）。
 - **纯文本脚本、完全可审计**：仓库内没有任何闭源二进制可执行文件，全部逻辑均为明文脚本，可直接查看：
   - Windows：[双击安装.bat](windows/双击安装.bat)、[install.ps1](windows/scripts/install.ps1)、[launch.ps1](windows/scripts/launch.ps1)、[launch.vbs](windows/scripts/launch.vbs)、[config.example.json](windows/config.example.json)
-  - macOS：[launcher.sh](macos/src/launcher.sh)、[configure.sh](macos/src/configure.sh)、[build-dmg.sh](macos/build-dmg.sh)
+  - macOS：[launcher.sh](macos/src/launcher.sh)、[build-dmg.sh](macos/build-dmg.sh)
 
 ---
 
@@ -139,7 +146,7 @@
    ```
 2. 工作流会自动完成以下任务并上传附件到对应 GitHub Release：
    - **Windows**（`windows-latest`）：校验 `windows/config.example.json` 与 `windows/scripts/*.ps1` 语法，打包生成 `Antigravity-china-launcher-windows.zip`。
-   - **macOS**（`macos-latest`）：使用 `bash -n` 校验所有 `.sh` 脚本语法，运行 `bash macos/build-dmg.sh dist/Antigravity-china-launcher-macos.dmg` 生成 `Antigravity-china-launcher-macos.dmg`。
+   - **macOS**（`macos-latest`）：使用 `bash -n` 校验 `macos/src/launcher.sh` 与 `macos/build-dmg.sh` 语法，运行 `bash macos/build-dmg.sh dist/Antigravity-china-launcher-macos.dmg` 打包应用图标、定制 DMG 界面与启动器，生成 `Antigravity-china-launcher-macos.dmg`。
 3. 如需在本地 macOS 机器手动构建 DMG，可直接运行：
    ```bash
    bash macos/build-dmg.sh

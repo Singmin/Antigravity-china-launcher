@@ -16,9 +16,9 @@ It is designed for Google Antigravity users in restrictive network environments 
 
 ### Highlights
 
-- **Ready Out of the Box on Windows & macOS**: Double-click `双击安装.bat` after unzipping on Windows, or drag the app from the `.dmg` into `Applications` on macOS.
-- **Beginner-Friendly, No Terminal Setup**: Automatically reads your system proxy and probes common local proxy ports (Clash / Clash Verge / v2rayN / Surge, etc.), locates Antigravity automatically, and writes clean config files for you.
-- **Pre-Launch Checks & Clear Dialogs**: Verifies proxy reachability before launching; warns you with a clear dialog if the proxy is not running, the port changed, or Antigravity is missing (and reminds macOS users to press `⌘Q` if Antigravity is already running) instead of failing silently.
+- **Ready Out of the Box on Windows & macOS**: Double-click `双击安装.bat` after unzipping on Windows; on macOS, open the styled `.dmg` installer (featuring a custom Antigravity icon, drag-to-Applications arrow, and built-in 3-step guide) and drag **one single app** (`Antigravity (Proxy)`) into `Applications`.
+- **Beginner-Friendly, No Terminal Setup**: Automatically reads your system proxy and probes common local proxy ports (Clash / Clash Verge / v2rayN / Surge, etc.), locates Antigravity automatically, and writes clean config files for you. On macOS, hold `⌥ Option` while opening the app anytime to reconfigure your proxy.
+- **Pre-Launch Checks & Clear Dialogs**: Verifies proxy reachability before launching; warns you with a clear dialog if the proxy is not running, the port changed, or Antigravity is missing — and on macOS offers one-click **Quit & Relaunch** (`退出并重启`) or **Change Proxy** (`修改代理`) when Antigravity is already running, instead of failing silently.
 - **Zero Dependencies & System-Clean**: Pure inspectable scripts with no Python, Node, or Go runtime required, no registry or global network changes, and effortless uninstall.
 
 ---
@@ -40,17 +40,19 @@ It is designed for Google Antigravity users in restrictive network environments 
 ### macOS
 
 1. **Download**: Go to the **GitHub Releases** page and download `Antigravity-china-launcher-macos.dmg`.
-2. **Install**: Open the DMG and drag **`Antigravity (Proxy)`** into **`Applications`**.
-3. **First-Launch Gatekeeper Guide**:
-   - In `Applications`, **Right-click** (or Control-click) `Antigravity (Proxy)` → click **`Open`** (`打开`) → confirm **`Open`**.
-   - If macOS blocks the app without offering an Open button (e.g., on macOS Sequoia), run this once in Terminal:
+2. **Install**: Open the DMG and follow the installer window guide to drag **`Antigravity (Proxy)`** (with its custom Antigravity icon) into **`Applications`**.
+3. **First-Launch Gatekeeper Guide (Only One App to Authorize)**:
+   - No `.command` helper script is shipped or needed — you only ever need to authorize this single `Antigravity (Proxy)` app once:
+   - **macOS Sequoia / Sonoma (recommended)**: Double-click `Antigravity (Proxy)` once; when macOS blocks it, dismiss the alert, then go to **System Settings → Privacy & Security** (`系统设置 → 隐私与安全性`) and click **Open Anyway** (`仍要打开`).
+   - **Right-click alternative**: In `Applications`, **Right-click** (or Control-click) `Antigravity (Proxy)` → click **`Open`** (`打开`) → confirm **`Open`**.
+   - **Terminal alternative**: Or run this once in Terminal before double-clicking:
      ```bash
      xattr -cr "/Applications/Antigravity (Proxy).app"
      ```
-4. **Confirm Proxy**: On first launch, a popup pre-fills your auto-detected local HTTP proxy. Confirm or enter your port and click **Save** (`保存`) to launch Antigravity.
+4. **Confirm Proxy**: On first launch, a popup pre-fills your auto-detected local HTTP proxy. Confirm or enter your port and click **Save** (`保存`) to launch Antigravity. To change the port anytime later, hold **`⌥ Option`** while double-clicking `Antigravity (Proxy)`.
 
 > [!IMPORTANT]
-> If official Antigravity is already running, press **`⌘Q` (`Cmd+Q`)** to quit it completely before launching via `Antigravity (Proxy)`, otherwise the proxy environment variables will not apply to the existing instance.
+> If official Antigravity is already running, opening `Antigravity (Proxy)` automatically detects it and offers a one-click **`退出并重启`** (Quit & Relaunch) button to cleanly quit and relaunch with your proxy applied (along with a **`修改代理`** / Change Proxy button). You can also press **`⌘Q` (`Cmd+Q`)** manually first.
 
 ---
 
@@ -70,20 +72,26 @@ The launcher checks TCP connectivity to the configured proxy address (e.g. `http
 
 - **Windows**: Double-click **`双击安装.bat`** in your unzipped folder again and enter the new port or full URL (updates `config.json`).
 - **macOS**:
-  - Option A: Double-click **`配置代理.command`** (included in the DMG; you can also copy it anywhere) to open the proxy configuration popup.
-  - Option B: Click **`修改代理`** (Change Proxy) when the proxy-unreachable warning appears.
-  - Option C: Edit `proxyUrl` directly in `~/.config/antigravity-china-launcher/config.json`.
+  - Option A (Recommended, anytime): Hold **`⌥ Option`** while double-clicking/opening **`Antigravity (Proxy)`** to open the proxy settings popup directly.
+  - Option B (From a prompt): Click **`修改代理`** (Change Proxy) when the proxy-unreachable or already-running dialog appears.
+  - Option C (Advanced / CLI): Edit `proxyUrl` directly in `~/.config/antigravity-china-launcher/config.json`, or run:
+    ```bash
+    "/Applications/Antigravity (Proxy).app/Contents/MacOS/AntigravityProxy" --configure
+    ```
 
 </details>
 
 <details>
 <summary><b>3. macOS Gatekeeper warning or proxy not taking effect?</b></summary>
 
-- **Gatekeeper**: The app bundle is unsigned/unnotarized. Use **Right-click → Open** on first run, or clear the quarantine attribute in Terminal:
-  ```bash
-  xattr -cr "/Applications/Antigravity (Proxy).app"
-  ```
-- **Proxy not taking effect**: macOS apps are single-instance. Quit Antigravity completely with **`⌘Q`** (`Cmd+Q`) before opening **`Antigravity (Proxy)`**.
+- **Gatekeeper**: The app bundle is unsigned/unnotarized, so macOS asks for confirmation once. Because no `.command` script is shipped, you only need to authorize **`Antigravity (Proxy)`** once:
+  - **macOS Sequoia / Sonoma**: Open it once (dismiss the block), then go to **System Settings → Privacy & Security** (`系统设置 → 隐私与安全性`) and click **Open Anyway** (`仍要打开`);
+  - Or **Right-click → Open** in `Applications`;
+  - Or clear the quarantine attribute in Terminal:
+    ```bash
+    xattr -cr "/Applications/Antigravity (Proxy).app"
+    ```
+- **Proxy not taking effect**: macOS apps are single-instance. If official Antigravity is already running, opening **`Antigravity (Proxy)`** offers a one-click **`退出并重启`** (Quit & Relaunch) button to cleanly restart it with the proxy applied (or quit manually with **`⌘Q`** first).
 
 </details>
 
@@ -100,7 +108,7 @@ The launcher checks TCP connectivity to the configured proxy address (e.g. `http
 
 No registry keys or persistent system environment variables are created:
 - **Windows**: Delete the `Antigravity (Proxy)` Desktop shortcut and delete the unzipped launcher folder.
-- **macOS**: Move `/Applications/Antigravity (Proxy).app` (and `配置代理.command` if copied) to Trash, and optionally remove the config directory:
+- **macOS**: Move `/Applications/Antigravity (Proxy).app` to Trash, and optionally remove the config directory:
   ```bash
   rm -rf ~/.config/antigravity-china-launcher
   ```
@@ -122,7 +130,7 @@ The launcher injects proxy variables **only into the Antigravity process tree** 
 - **No persistent changes**: Never writes to the Windows Registry, persistent User/System environment variables, or macOS system proxy settings (system proxy settings are only read during auto-detection).
 - **100% plain-text, inspectable scripts**: No compiled binaries are shipped. You can inspect every line:
   - Windows: [双击安装.bat](windows/双击安装.bat), [install.ps1](windows/scripts/install.ps1), [launch.ps1](windows/scripts/launch.ps1), [launch.vbs](windows/scripts/launch.vbs), [config.example.json](windows/config.example.json)
-  - macOS: [launcher.sh](macos/src/launcher.sh), [configure.sh](macos/src/configure.sh), [build-dmg.sh](macos/build-dmg.sh)
+  - macOS: [launcher.sh](macos/src/launcher.sh), [build-dmg.sh](macos/build-dmg.sh)
 
 ---
 
@@ -136,5 +144,11 @@ git push origin v1.0.0
 ```
 
 - **Windows** (`windows-latest`): validates `windows/config.example.json` and `windows/scripts/*.ps1`, then packages `windows/*` into `Antigravity-china-launcher-windows.zip`.
-- **macOS** (`macos-latest`): runs `bash -n` on `macos/src/launcher.sh`, `macos/src/configure.sh`, and `macos/build-dmg.sh`, then runs `bash macos/build-dmg.sh dist/Antigravity-china-launcher-macos.dmg` to produce `Antigravity-china-launcher-macos.dmg`.
+- **macOS** (`macos-latest`): runs `bash -n` on `macos/src/launcher.sh` and `macos/build-dmg.sh`, then runs `bash macos/build-dmg.sh dist/Antigravity-china-launcher-macos.dmg` to bundle the app icon, styled DMG layout, and launcher into `Antigravity-china-launcher-macos.dmg`.
 - **Release**: publishes a GitHub Release with both `Antigravity-china-launcher-windows.zip` and `Antigravity-china-launcher-macos.dmg`.
+
+To build the macOS DMG locally on a Mac:
+
+```bash
+bash macos/build-dmg.sh
+```

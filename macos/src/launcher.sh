@@ -6,16 +6,94 @@ CONFIG_DIR="$HOME/.config/antigravity-china-launcher"
 CONFIG_FILE="$CONFIG_DIR/config.json"
 DEFAULT_NO_PROXY="localhost,127.0.0.1,::1"
 DEFAULT_PROXY_URL="http://127.0.0.1:7897"
+NL=$'\n'
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_ICON_PATH=""
+if [ -f "$SCRIPT_DIR/../Resources/AppIcon.icns" ]; then
+  APP_ICON_PATH="$SCRIPT_DIR/../Resources/AppIcon.icns"
+elif [ -f "$SCRIPT_DIR/../assets/AppIcon.icns" ]; then
+  APP_ICON_PATH="$SCRIPT_DIR/../assets/AppIcon.icns"
+fi
 
 osascript_escape() {
-  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+  printf '%s' "$1" | awk '
+    BEGIN { ORS = "" }
+    {
+      gsub(/\\/, "\\\\")
+      gsub(/"/, "\\\"")
+      gsub(/\r/, "")
+      if (NR > 1) printf "\\n"
+      printf "%s", $0
+    }
+  '
+}
+
+build_icon_clause() {
+  local fallback="${1:-none}"
+  if [ -n "$APP_ICON_PATH" ] && [ -f "$APP_ICON_PATH" ]; then
+    local esc_icon
+    esc_icon="$(osascript_escape "$APP_ICON_PATH")"
+    printf ' with icon (POSIX file "%s" as alias)' "$esc_icon"
+  elif [ "$fallback" = "caution" ]; then
+    printf ' with icon caution'
+  fi
+}
+
+show_dialog_buttons() {
+  local msg="$1"
+  local buttons_spec="$2"
+  local default_btn="$3"
+  local fallback_icon="${4:-none}"
+
+  local esc_msg esc_title esc_default icon_clause
+  esc_msg="$(osascript_escape "$msg")"
+  esc_title="$(osascript_escape "$APP_TITLE")"
+  esc_default="$(osascript_escape "$default_btn")"
+  icon_clause="$(build_icon_clause "$fallback_icon")"
+
+  osascript -e "tell current application
+  activate
+  button returned of (display dialog \"$esc_msg\" with title \"$esc_title\" buttons $buttons_spec default button \"$esc_default\"$icon_clause)
+end tell" 2>/dev/null
+}
+
+show_dialog_input() {
+  local msg="$1"
+  local default_answer="$2"
+  local buttons_spec="$3"
+  local default_btn="$4"
+
+  local esc_msg esc_answer esc_title esc_default icon_clause
+  esc_msg="$(osascript_escape "$msg")"
+  esc_answer="$(osascript_escape "$default_answer")"
+  esc_title="$(osascript_escape "$APP_TITLE")"
+  esc_default="$(osascript_escape "$default_btn")"
+  icon_clause="$(build_icon_clause "none")"
+
+  osascript -e "tell current application
+  activate
+  text returned of (display dialog \"$esc_msg\" default answer \"$esc_answer\" with title \"$esc_title\" buttons $buttons_spec default button \"$esc_default\"$icon_clause)
+end tell" 2>/dev/null
 }
 
 show_alert() {
   local msg="$1"
-  local escaped
-  escaped="$(osascript_escape "$msg")"
-  osascript -e "display dialog \"$escaped\" with title \"$APP_TITLE\" buttons {\"好\"} default button \"好\" with icon caution" >/dev/null 2>&1 || true
+  show_dialog_buttons "$msg" '{"好"}' "好" "caution" >/dev/null || true
+}
+
+show_notification() {
+  local msg="$1"
+  local esc_msg esc_title
+  esc_msg="$(osascript_escape "$msg")"
+  esc_title="$(osascript_escape "$APP_TITLE")"
+  osascript -e "display notification \"$esc_msg\" with title \"$esc_title\"" >/dev/null 2>&1 || true
+}
+
+is_option_key_pressed() {
+  local pressed
+  pressed="$(osascript -l JavaScript -e 'ObjC.import("AppKit"); ($.NSEvent.modifierFlags & 0x80000) !== 0' 2>/dev/null || true)"
+  [ "$pressed" = "true" ]
 }
 
 normalize_proxy_url() {
@@ -129,16 +207,14 @@ prompt_and_save_config() {
   if [ -n "$detected" ]; then
     hint="已自动检测到本地代理：$detected"
   else
-    hint="未自动检测到本地代理，请确认 Clash / Surge / v2ray 等已开启。\n常见端口：7897、7890、1087、6152"
+    hint="未自动检测到本地代理，请确认 Clash / Surge / v2ray 等已开启。${NL}常见端口：7897、7890、1087、6152"
   fi
 
   while true; do
-    local msg="请确认本地 HTTP 代理地址（可直接输入端口号，例如 7890）：\n\n$hint"
-    local esc_msg esc_prefill input_text normalized
-    esc_msg="$(osascript_escape "$msg")"
-    esc_prefill="$(osascript_escape "$prefill")"
+    local msg="请确认本地 HTTP 代理地址（可直接输入端口号，例如 7890）：${NL}${NL}${hint}"
+    local input_text normalized
 
-    input_text="$(osascript -e "text returned of (display dialog \"$esc_msg\" default answer \"$esc_prefill\" with title \"$APP_TITLE\" buttons {\"取消\", \"保存\"} default button \"保存\")" 2>/dev/null)" || return 1
+    input_text="$(show_dialog_input "$msg" "$prefill" '{"取消", "保存"}' "保存")" || return 1
 
     normalized="$(normalize_proxy_url "$input_text")"
     if [ -z "$normalized" ]; then
@@ -148,10 +224,9 @@ prompt_and_save_config() {
 
     case "$normalized" in
       socks*)
-        local esc_warn
-        esc_warn="$(osascript_escape "检测到你输入了 SOCKS 地址（$normalized）。\n\n推荐填写 HTTP/Mixed 代理地址（如 http://127.0.0.1:7897），否则部分组件可能无法识别。\n\n是否仍要保存？")"
+        local warn_msg="检测到你输入了 SOCKS 地址（$normalized）。${NL}${NL}推荐填写 HTTP/Mixed 代理地址（如 http://127.0.0.1:7897），否则部分组件可能无法识别。${NL}${NL}是否仍要保存？"
         local btn
-        btn="$(osascript -e "button returned of (display dialog \"$esc_warn\" with title \"$APP_TITLE\" buttons {\"重新输入\", \"仍要保存\"} default button \"重新输入\" with icon caution)" 2>/dev/null)" || return 1
+        btn="$(show_dialog_buttons "$warn_msg" '{"重新输入", "仍要保存"}' "重新输入" "caution")" || return 1
         if [ "$btn" != "仍要保存" ]; then
           prefill="$normalized"
           continue
@@ -181,7 +256,7 @@ find_antigravity_app() {
 }
 
 CONFIGURE_ONLY=0
-if [ "${1:-}" = "--configure" ]; then
+if [ "${1:-}" = "--configure" ] || is_option_key_pressed; then
   CONFIGURE_ONLY=1
 fi
 
@@ -190,8 +265,8 @@ if [ "$CONFIGURE_ONLY" -eq 1 ]; then
     exit 0
   fi
   SAVED_PROXY="$(read_json_field "proxyUrl")"
-  ESC_SAVED="$(osascript_escape "代理配置已保存：\n$SAVED_PROXY\n\n配置文件：$CONFIG_FILE")"
-  CHOICE="$(osascript -e "button returned of (display dialog \"$ESC_SAVED\" with title \"$APP_TITLE\" buttons {\"完成\", \"立即启动\"} default button \"立即启动\")" 2>/dev/null)" || exit 0
+  SAVED_MSG="代理配置已保存：${NL}${SAVED_PROXY}${NL}${NL}配置文件：${CONFIG_FILE}"
+  CHOICE="$(show_dialog_buttons "$SAVED_MSG" '{"完成", "立即启动"}' "立即启动" "none")" || exit 0
   if [ "$CHOICE" != "立即启动" ]; then
     exit 0
   fi
@@ -213,37 +288,70 @@ if [ -z "$PROXY_URL" ]; then
   PROXY_URL="$(read_json_field "proxyUrl")"
 fi
 
+SKIP_PROXY_CHECK=0
 while true; do
-  read -r PROXY_HOST PROXY_PORT <<< "$(parse_host_port "$PROXY_URL")"
-  if nc -z -w 1 "$PROXY_HOST" "$PROXY_PORT" >/dev/null 2>&1; then
-    break
+  if [ "$SKIP_PROXY_CHECK" -eq 0 ]; then
+    PROXY_HOST=""
+    PROXY_PORT=""
+    read -r PROXY_HOST PROXY_PORT <<< "$(parse_host_port "$PROXY_URL")"
+    if [ -z "$PROXY_HOST" ] || [ -z "$PROXY_PORT" ] || ! nc -z -w 1 "$PROXY_HOST" "$PROXY_PORT" >/dev/null 2>&1; then
+      WARN_MSG="未检测到本地代理正在运行：${NL}${PROXY_URL}${NL}${NL}请先打开你的代理软件（如 Clash / Surge / v2ray），或点击「修改代理」更新端口。"
+      BTN="$(show_dialog_buttons "$WARN_MSG" '{"取消", "修改代理", "仍要启动"}' "修改代理" "caution")" || exit 0
+      if [ "$BTN" = "修改代理" ]; then
+        if ! prompt_and_save_config; then
+          exit 0
+        fi
+        PROXY_URL="$(read_json_field "proxyUrl")"
+        NO_PROXY_VAL="$(read_json_field "noProxy")"
+        if [ -z "$NO_PROXY_VAL" ]; then
+          NO_PROXY_VAL="$DEFAULT_NO_PROXY"
+        fi
+        continue
+      elif [ "$BTN" = "仍要启动" ]; then
+        SKIP_PROXY_CHECK=1
+      else
+        exit 0
+      fi
+    fi
   fi
 
-  ESC_WARN="$(osascript_escape "未检测到本地代理正在运行：\n$PROXY_URL\n\n请先打开你的代理软件（如 Clash / Surge / v2ray），或点击「修改代理」更新端口。")"
-  BTN="$(osascript -e "button returned of (display dialog \"$ESC_WARN\" with title \"$APP_TITLE\" buttons {\"取消\", \"修改代理\", \"仍要启动\"} default button \"修改代理\" with icon caution)" 2>/dev/null)" || exit 0
-  if [ "$BTN" = "修改代理" ]; then
-    if ! prompt_and_save_config; then
+  if pgrep -x "Antigravity" >/dev/null 2>&1; then
+    RUN_MSG="检测到 Antigravity 当前正在运行。${NL}${NL}需要先退出再通过本启动器重启，代理（${PROXY_URL}）才会生效。${NL}${NL}提示：日后可按住 ⌥ Option 键双击本应用直接修改代理。"
+    RUN_BTN="$(show_dialog_buttons "$RUN_MSG" '{"修改代理", "取消", "退出并重启"}' "退出并重启" "caution")" || exit 0
+    if [ "$RUN_BTN" = "修改代理" ]; then
+      if ! prompt_and_save_config; then
+        exit 0
+      fi
+      PROXY_URL="$(read_json_field "proxyUrl")"
+      NO_PROXY_VAL="$(read_json_field "noProxy")"
+      if [ -z "$NO_PROXY_VAL" ]; then
+        NO_PROXY_VAL="$DEFAULT_NO_PROXY"
+      fi
+      SKIP_PROXY_CHECK=0
+      continue
+    elif [ "$RUN_BTN" = "退出并重启" ]; then
+      osascript -e 'tell application "Antigravity" to quit' >/dev/null 2>&1 || true
+      WAITED=0
+      while pgrep -x "Antigravity" >/dev/null 2>&1 && [ "$WAITED" -lt 25 ]; do
+        sleep 0.2
+        WAITED=$((WAITED + 1))
+      done
+      if pgrep -x "Antigravity" >/dev/null 2>&1; then
+        show_alert "Antigravity 未能在 5 秒内完全退出（可能有未保存的更改）。${NL}${NL}请先手动按 ⌘Q 退出 Antigravity，然后再重新打开本启动器。"
+        exit 1
+      fi
+      break
+    else
       exit 0
     fi
-    PROXY_URL="$(read_json_field "proxyUrl")"
-  elif [ "$BTN" = "仍要启动" ]; then
-    break
-  else
-    exit 0
   fi
-done
 
-if pgrep -x "Antigravity" >/dev/null 2>&1; then
-  ESC_RUN="$(osascript_escape "检测到 Antigravity 当前正在运行。\n\n请先按 ⌘Q 完全退出官方 Antigravity，再通过本启动器启动，否则代理环境变量可能不会生效。\n\n是否仍要继续启动？")"
-  RUN_BTN="$(osascript -e "button returned of (display dialog \"$ESC_RUN\" with title \"$APP_TITLE\" buttons {\"取消\", \"仍要启动\"} default button \"取消\" with icon caution)" 2>/dev/null)" || exit 0
-  if [ "$RUN_BTN" != "仍要启动" ]; then
-    exit 0
-  fi
-fi
+  break
+done
 
 APP_PATH="$(find_antigravity_app || true)"
 if [ -z "$APP_PATH" ]; then
-  show_alert "未在「应用程序」目录找到 Antigravity.app。\n\n请先安装 Google Antigravity 并拖入「应用程序」，然后再试。"
+  show_alert "未在「应用程序」目录找到 Antigravity.app。${NL}${NL}请先安装 Google Antigravity 并拖入「应用程序」，然后再试。"
   exit 1
 fi
 
@@ -251,7 +359,7 @@ EXEC_NAME="$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/C
 APP_BIN="$APP_PATH/Contents/MacOS/$EXEC_NAME"
 
 if [ ! -x "$APP_BIN" ]; then
-  show_alert "无法找到可执行文件：\n$APP_BIN"
+  show_alert "无法找到可执行文件：${NL}${APP_BIN}"
   exit 1
 fi
 
@@ -262,4 +370,5 @@ export https_proxy="$PROXY_URL"
 export NO_PROXY="$NO_PROXY_VAL"
 export no_proxy="$NO_PROXY_VAL"
 
+show_notification "正在通过代理 $PROXY_URL 启动 Antigravity..."
 nohup "$APP_BIN" >/dev/null 2>&1 &
