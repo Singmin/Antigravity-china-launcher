@@ -1,0 +1,8 @@
+windows/config.json
+dist/
+*.dmg
+*.zip
+*.lnk
+*.log
+.DS_Store
+Thumbs.db
