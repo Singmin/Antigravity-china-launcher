@@ -1,8 +1,25 @@
 # Antigravity China Launcher agy中国大陆网络连接解决方案
 
-无需开启系统全局代理或 TUN 模式，仅在启动 Google Antigravity 时为其进程树临时注入本地 HTTP 代理。
-
 中文 | [English](README_EN.md)
+
+这是一个面向 **Windows 与 macOS** 用户的、**进程级代理一键启动方案**。
+
+它适用于在中国大陆网络环境下遇到以下问题的 Google Antigravity 用户：
+
+- Antigravity 主界面可以打开，但登录、模型或 Agent 无法连接；
+- Electron 界面能够联网，但底层 Language Server / Agent 无法联网；
+- 不希望开启代理软件的全局模式（Global Mode）；
+- 不希望启用 TUN 虚拟网卡；
+- 不希望修改 Windows / macOS 持久化环境变量、注册表或整机代理策略。
+
+> 本项目**不是** Antigravity 汉化项目，也**不是**代理软件本身。它只提供一个独立启动入口，在启动官方 Antigravity 时将本地 HTTP 代理环境变量临时注入其进程树，不影响电脑上的其他软件。
+
+### 项目特色
+
+- **Windows & macOS 双平台开箱即用**：Windows 解压后双击 `双击安装.bat` 即可安装；macOS 提供独立 `.dmg` 安装包，拖进「应用程序」即可使用。
+- **小白友好、免敲命令行**：自动读取系统当前代理并探测 Clash / Clash Verge / v2rayN / Surge 等常见本地端口，自动查找 Antigravity 路径，无需手改复杂配置文件。
+- **启动前自检与弹窗提示**：每次启动前自动检测代理端口是否连通；代理忘开、端口更换或程序未安装时会弹出清晰提示（macOS 还会提醒先 `⌘Q` 退出已运行的实例），告别“双击没反应”。
+- **零依赖、可审计、不污染系统**：纯脚本实现，无需安装 Python / Node / Go 等环境，不修改注册表或系统全局网络设置，卸载只需删除快捷方式/应用即可。
 
 ---
 

@@ -1,8 +1,25 @@
 # Antigravity China Launcher
 
-Launch Google Antigravity with a process-scoped local HTTP proxy — no system-wide Global Mode or TUN mode required.
-
 [中文](README.md) | English
+
+A one-click, **process-scoped HTTP proxy launcher** for Google Antigravity on **Windows and macOS**.
+
+It is designed for Google Antigravity users in restrictive network environments (such as mainland China) who run into:
+
+- Antigravity opens, but sign-in, models, or the Agent fail to connect;
+- The Electron UI can reach the network, while the underlying Language Server / Agent cannot;
+- You do not want to turn on Global Mode in your proxy client;
+- You do not want to enable a TUN virtual network adapter;
+- You do not want to modify persistent Windows / macOS environment variables, the registry, or system-wide proxy policies.
+
+> This project is **not** a Chinese localization patch for Antigravity, nor is it a proxy client itself. It simply provides a standalone launcher that injects local HTTP proxy environment variables into the Antigravity process tree at launch time, leaving all other apps untouched.
+
+### Highlights
+
+- **Ready Out of the Box on Windows & macOS**: Double-click `双击安装.bat` after unzipping on Windows, or drag the app from the `.dmg` into `Applications` on macOS.
+- **Beginner-Friendly, No Terminal Setup**: Automatically reads your system proxy and probes common local proxy ports (Clash / Clash Verge / v2rayN / Surge, etc.), locates Antigravity automatically, and writes clean config files for you.
+- **Pre-Launch Checks & Clear Dialogs**: Verifies proxy reachability before launching; warns you with a clear dialog if the proxy is not running, the port changed, or Antigravity is missing (and reminds macOS users to press `⌘Q` if Antigravity is already running) instead of failing silently.
+- **Zero Dependencies & System-Clean**: Pure inspectable scripts with no Python, Node, or Go runtime required, no registry or global network changes, and effortless uninstall.
 
 ---
 
